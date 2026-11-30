@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/sketch"
 	"github.com/lestrrat-3d/units"
@@ -31,7 +31,7 @@ func blockBody(ctx context.Context, x0, y0, x1, y1 float64, height units.Value) 
 	if _, err := s.Solve(ctx); err != nil {
 		return nil, err
 	}
-	return decad.Extrude(ctx, decad.New(), s, s.Profiles()[0], decad.Distance{D: height, Dir: decad.Along})
+	return decad.Extrude(decad.New(), s, s.Profiles()[0], decad.Distance{D: height, Dir: decad.Along}).Do(ctx)
 }
 
 // blockBuilder builds a block centred on the Z axis, params["width"] along X
@@ -144,7 +144,7 @@ func TestSceneAtBuildsParametricPart(t *testing.T) {
 	require.True(t, pose.Params["width"].Equal(units.Millimeters(20), 0), "width %s", pose.Params["width"])
 	require.True(t, pose.Params["depth"].Equal(units.Millimeters(10), 0), "depth %s", pose.Params["depth"])
 	// The body was built from those values: 20 x 10 x 10 mm about the Z axis.
-	decadtest.MeasuresBounds(t, pose.Body, r3.Vec{X: -10, Y: -5}, r3.Vec{X: 10, Y: 5, Z: 10})
+	bodytest.MeasuresBounds(t, pose.Body, r3.Vec{X: -10, Y: -5}, r3.Vec{X: 10, Y: 5, Z: 10})
 	want, err := slide.World(at)
 	require.NoError(t, err)
 	require.True(t, pose.Transform.Equal(want, 0))
@@ -204,7 +204,7 @@ func TestAtCachedBuildsOncePerTuple(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 3, b.callCount())
 	require.NotSame(t, at1.Poses[0].Body, at2.Poses[0].Body)
-	decadtest.MeasuresBounds(t, at2.Poses[0].Body, r3.Vec{X: -10, Y: -15}, r3.Vec{X: 10, Y: 15, Z: 10})
+	bodytest.MeasuresBounds(t, at2.Poses[0].Body, r3.Vec{X: -10, Y: -15}, r3.Vec{X: 10, Y: 15, Z: 10})
 
 	// Clip.FrameCached reaches the same cache.
 	clip, err := kinetograph.NewClip(scene, 4, time.Second)
@@ -238,8 +238,8 @@ func TestAtCachedKeysEveryParameterByName(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 2, b.callCount())
 	require.NotSame(t, first.Poses[0].Body, swapped.Poses[0].Body)
-	decadtest.MeasuresBounds(t, first.Poses[0].Body, r3.Vec{X: -5, Y: -10}, r3.Vec{X: 5, Y: 10, Z: 10})
-	decadtest.MeasuresBounds(t, swapped.Poses[0].Body, r3.Vec{X: -10, Y: -5}, r3.Vec{X: 10, Y: 5, Z: 10})
+	bodytest.MeasuresBounds(t, first.Poses[0].Body, r3.Vec{X: -5, Y: -10}, r3.Vec{X: 5, Y: 10, Z: 10})
+	bodytest.MeasuresBounds(t, swapped.Poses[0].Body, r3.Vec{X: -10, Y: -5}, r3.Vec{X: 10, Y: 5, Z: 10})
 }
 
 func TestSceneAtBuildFailures(t *testing.T) {

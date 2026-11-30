@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/units"
 	"github.com/stretchr/testify/require"
@@ -24,8 +24,8 @@ import (
 func linkageRenderer(t *testing.T) *render.Renderer {
 	t.Helper()
 	doc := decad.New()
-	upper := decadtest.NewBlock(t, doc, 0, -4, 20, 4, units.Millimeters(5))
-	forearm := decadtest.NewBlock(t, doc, 20, -4, 40, 4, units.Millimeters(5))
+	upper := bodytest.NewBlock(t, doc, 0, -4, 20, 4, units.Millimeters(5))
+	forearm := bodytest.NewBlock(t, doc, 20, -4, 40, 4, units.Millimeters(5))
 	linkage := decad.NewLinkage()
 	shoulder, err := linkage.Ground().Revolute(r3.Vec{}, r3.Vec{Z: 1}, []*decad.Body{upper})
 	require.NoError(t, err)

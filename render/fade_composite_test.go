@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/solidlens"
 	"github.com/lestrrat-3d/units"
@@ -204,8 +204,8 @@ func threeBlocks(t *testing.T, near, mid, far *kinetograph.Channel) (*kinetograp
 		[]string{partFar, partNear, partMid},
 		map[string]*decad.Body{
 			partNear: block(t, -5),
-			partMid:  decadtest.NewBlock(t, decad.New(), -10, 15, 10, 25, units.Millimeters(20)),
-			partFar:  decadtest.NewBlock(t, decad.New(), -15, 35, 15, 45, units.Millimeters(30)),
+			partMid:  bodytest.NewBlock(t, decad.New(), -10, 15, 10, 25, units.Millimeters(20)),
+			partFar:  bodytest.NewBlock(t, decad.New(), -15, 35, 15, 45, units.Millimeters(30)),
 		}, rig.Root(), sideCamera())
 	style := baseStyle()
 	style.Parts = map[string]render.Appearance{
@@ -270,8 +270,8 @@ func TestEqualDepthKeysFollowPartsOrder(t *testing.T) {
 		scene := newScene(t, rig,
 			map[string]*kinetograph.Node{deep: rig.Root(), wide: rig.Root()}, order,
 			map[string]*decad.Body{
-				deep: decadtest.NewBlock(t, decad.New(), -2, -8, 2, 8, units.Millimeters(10)),
-				wide: decadtest.NewBlock(t, decad.New(), -8, -2, 8, 2, units.Millimeters(10)),
+				deep: bodytest.NewBlock(t, decad.New(), -2, -8, 2, 8, units.Millimeters(10)),
+				wide: bodytest.NewBlock(t, decad.New(), -8, -2, 8, 2, units.Millimeters(10)),
 			}, rig.Root(), sideCamera())
 		style := baseStyle()
 		style.Parts = map[string]render.Appearance{

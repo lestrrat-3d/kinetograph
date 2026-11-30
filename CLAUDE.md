@@ -127,7 +127,8 @@ of decad's `_gallery/` module, which imports kinetograph (`docs/design.md` §9 "
 
 - Go style, testing and file-layout rules: `~/.claude/docs/go.md`. Tests use
   `testify/require` (never `assert`), external `_test` package, `t.Context()`.
-- Test bodies come from `decad/decadtest` (`NewBlock`, `NewPrism`), never from a hand-written
+- Test bodies come from `internal/bodytest` (`NewBlock`, `NewPrism`), a local kit over decad and sketch; decad has
+  no public test package. They are never a hand-written
   mesh: the real producer feeds the real consumer.
 - User-facing usage → executable Go examples in `examples/` with verified `// Output:`
   blocks. NEVER README-only snippets. NEVER `package main`.

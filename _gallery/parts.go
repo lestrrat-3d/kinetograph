@@ -49,8 +49,8 @@ func blockIn(
 	if err != nil {
 		return nil, err
 	}
-	body, err := decad.Extrude(ctx, doc, s, profile,
-		decad.Distance{D: units.Millimeters(height), Dir: decad.Along})
+	body, err := decad.Extrude(doc, s, profile,
+		decad.Distance{D: units.Millimeters(height), Dir: decad.Along}).Do(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("extrude the block: %w", err)
 	}
@@ -74,7 +74,7 @@ func plateBody(ctx context.Context) (*decad.Body, error) {
 		if err != nil {
 			return nil, err
 		}
-		plate, err = decad.Cut(ctx, plate, tool)
+		plate, err = decad.Cut(plate, tool).Do(ctx)
 		if err != nil {
 			return nil, fmt.Errorf("drill the plate: %w", err)
 		}
@@ -111,7 +111,7 @@ func ringBody(ctx context.Context) (*decad.Body, error) {
 		return nil, err
 	}
 	axis := decad.SketchLine{Start: decad.Point2{U: 0, V: 0}, End: decad.Point2{U: 0, V: 1}}
-	ring, err := decad.Revolve(ctx, decad.New(), s, profile, axis, decad.FullRevolution{})
+	ring, err := decad.Revolve(decad.New(), s, profile, axis, decad.FullRevolution{}).Do(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("revolve the ring: %w", err)
 	}
@@ -137,7 +137,7 @@ func cylinder(
 	if err != nil {
 		return nil, err
 	}
-	return decad.Extrude(ctx, doc, s, profile, extent)
+	return decad.Extrude(doc, s, profile, extent).Do(ctx)
 }
 
 // validProfile picks the one region a single-loop sketch bounds.

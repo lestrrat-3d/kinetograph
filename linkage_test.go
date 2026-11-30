@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/sketch"
 	"github.com/lestrrat-3d/units"
@@ -38,9 +38,9 @@ func newArm(t *testing.T) arm {
 	doc := decad.New()
 	a := arm{
 		linkage: decad.NewLinkage(),
-		upper:   decadtest.NewBlock(t, doc, 0, -7, 40, 7, units.Millimeters(10)),
-		forearm: decadtest.NewBlock(t, doc, 40, -7, 80, 7, units.Millimeters(10)),
-		pin:     decadtest.NewBlock(t, doc, 76, 8, 80, 12, units.Millimeters(10)),
+		upper:   bodytest.NewBlock(t, doc, 0, -7, 40, 7, units.Millimeters(10)),
+		forearm: bodytest.NewBlock(t, doc, 40, -7, 80, 7, units.Millimeters(10)),
+		pin:     bodytest.NewBlock(t, doc, 76, 8, 80, 12, units.Millimeters(10)),
 	}
 	var err error
 	a.shoulder, err = a.linkage.Ground().Revolute(r3.Vec{}, r3.Vec{Z: 1}, []*decad.Body{a.upper})
@@ -182,7 +182,7 @@ func TestNewLinkageTrackRefusals(t *testing.T) {
 	a := newArm(t)
 	other := decad.NewLinkage()
 	stranger, err := other.Ground().Revolute(r3.Vec{}, r3.Vec{Z: 1},
-		[]*decad.Body{decadtest.NewBlock(t, decad.New(), 0, 0, 1, 1, units.Millimeters(1))})
+		[]*decad.Body{bodytest.NewBlock(t, decad.New(), 0, 0, 1, 1, units.Millimeters(1))})
 	require.NoError(t, err)
 	lengthDrive := decad.Drive{{Link: a.shoulder, From: units.Millimeters(0), To: units.Millimeters(1)}}
 	fraction := fourSecondFraction(t)
@@ -285,7 +285,7 @@ func armNames(a arm, wall *decad.Body) map[*decad.Body]string {
 
 func TestAddLinkagePosesEveryLinkBody(t *testing.T) {
 	a := newArm(t)
-	wall := decadtest.NewBlock(t, decad.New(), -50, 60, 100, 70, units.Millimeters(20))
+	wall := bodytest.NewBlock(t, decad.New(), -50, 60, 100, 70, units.Millimeters(20))
 	rig := kinetograph.NewRig()
 	scene := kinetograph.NewScene(rig)
 	fraction := fourSecondFraction(t)
@@ -326,7 +326,7 @@ func TestAddLinkagePosesEveryLinkBody(t *testing.T) {
 
 func TestAddLinkageRefusalsAddNoPart(t *testing.T) {
 	a := newArm(t)
-	wall := decadtest.NewBlock(t, decad.New(), -50, 60, 100, 70, units.Millimeters(20))
+	wall := bodytest.NewBlock(t, decad.New(), -50, 60, 100, 70, units.Millimeters(20))
 	fraction := fourSecondFraction(t)
 	lengthDrive := decad.Drive{{Link: a.shoulder, From: units.Millimeters(0), To: units.Millimeters(1)}}
 
@@ -407,7 +407,7 @@ func newBar(t *testing.T, doc *decad.Document, p, q r3.Vec) *decad.Body {
 	n, ok := r3.Vec{X: -d.Y, Y: d.X}.Normalize()
 	require.True(t, ok)
 	n = n.Scale(4)
-	s := decadtest.NewSketch(t)
+	s := bodytest.NewSketch(t)
 	corners := []r3.Vec{p.Sub(n), q.Sub(n), q.Add(n), p.Add(n)}
 	points := make([]*sketch.Point, len(corners))
 	for i, c := range corners {
@@ -417,7 +417,7 @@ func newBar(t *testing.T, doc *decad.Document, p, q r3.Vec) *decad.Body {
 	for i := range points {
 		s.CreateLine(points[i], points[(i+1)%len(points)])
 	}
-	return decadtest.NewPrism(t, doc, s, decadtest.SolveRegion(t, s), units.Millimeters(8))
+	return bodytest.NewPrism(t, doc, s, bodytest.SolveRegion(t, s), units.Millimeters(8))
 }
 
 func newFourBar(t *testing.T, crank, coupler, follower float64) fourBar {
@@ -425,7 +425,7 @@ func newFourBar(t *testing.T, crank, coupler, follower float64) fourBar {
 	fb := fourBar{linkage: decad.NewLinkage(), crankLen: crank, couplerLen: coupler, follLen: follower}
 	doc := decad.New()
 	a, b := r3.Vec{X: crank}, fb.pin(0)
-	fb.crankBody = decadtest.NewBlock(t, doc, 0, -4, crank, 4, units.Millimeters(8))
+	fb.crankBody = bodytest.NewBlock(t, doc, 0, -4, crank, 4, units.Millimeters(8))
 	fb.couplerBody = newBar(t, doc, a, b)
 	fb.foll = newBar(t, doc, r3.Vec{X: fourBarGround}, b)
 	z := r3.Vec{Z: 1}
@@ -653,7 +653,7 @@ func TestAddScheduleRefusalsAddNoPart(t *testing.T) {
 	fb := newFourBar(t, 30, 80, 70)
 	schedule, err := fb.linkage.Schedule(t.Context(), fb.crankDrive())
 	require.NoError(t, err)
-	base := decadtest.NewBlock(t, decad.New(), -50, 70, 150, 80, units.Millimeters(10))
+	base := bodytest.NewBlock(t, decad.New(), -50, 70, 150, 80, units.Millimeters(10))
 	fraction := fourSecondFraction(t)
 
 	noFollower := fb.names()

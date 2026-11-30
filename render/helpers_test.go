@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/solidlens"
 	"github.com/lestrrat-3d/units"
@@ -58,18 +58,18 @@ func baseStyle() render.Style {
 // block is a 10 mm cube spanning (x, -5, 0) to (x+10, 5, 10).
 func block(tb testing.TB, x float64) *decad.Body {
 	tb.Helper()
-	return decadtest.NewBlock(tb, decad.New(), x, -5, x+10, 5, units.Millimeters(10))
+	return bodytest.NewBlock(tb, decad.New(), x, -5, x+10, 5, units.Millimeters(10))
 }
 
 // openTube is a sheet body: the four 10 mm walls of a block spanning (-5, -5, 0)
 // to (5, 5, 10), with no caps. Its outer side is the front side.
 func openTube(tb testing.TB) *decad.Body {
 	tb.Helper()
-	s := decadtest.NewSketch(tb)
+	s := bodytest.NewSketch(tb)
 	rect := s.CreateRectangle(-5, -5, 5, 5)
 	s.Fix(rect.A)
-	p := decadtest.SolveRegion(tb, s)
-	body, err := decad.Extrude(tb.Context(), decad.New(), s, p, decad.Distance{D: units.Millimeters(10), Dir: decad.Along}, decad.WithSurfaceResult())
+	p := bodytest.SolveRegion(tb, s)
+	body, err := decad.Extrude(decad.New(), s, p, decad.Distance{D: units.Millimeters(10), Dir: decad.Along}).SurfaceResult().Do(tb.Context())
 	require.NoError(tb, err)
 	return body
 }
