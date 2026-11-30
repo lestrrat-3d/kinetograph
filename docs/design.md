@@ -534,7 +534,7 @@ returns. How `Frame` and `Sequence` cache rebuilt bodies and their meshes is §5
 ### 5.6 Executable example
 
 `examples/kinetograph_sequence_example_test.go` builds a decad block with `sketch` and `decad` directly (an `Example`
-has no `testing.TB`, which `decadtest.NewBlock` needs; tests use `decadtest.NewBlock`), attaches it to a
+has no `testing.TB`, which `bodytest.NewBlock` needs; tests use `bodytest.NewBlock`), attaches it to a
 revolute joint turning 90° over one second, puts the camera on a second revolute joint orbiting the origin, renders
 a 4-frame clip at 24 fps into a temporary directory, and prints the frame count, the file names and the sequence
 pattern as its `// Output:` block. It is the end-to-end instance the initial pass is accepted on.
@@ -841,6 +841,7 @@ the same limit for its bounds. Tests therefore never commit a PNG golden; §10 s
 | `clip.go` | `Clip`, `NewClip`, `FrameCount`, `FrameTime`, `Frame`, `FrameCached`. |
 | `linkage.go` (pass 6, pass 7) | `LinkageTrack`, `NewLinkageTrack`, `Scene.AddLinkage`; pass 7 adds `ScheduleTrack`, `NewScheduleTrack`, `Scene.AddSchedule`. |
 | `internal/memo/memo.go` | `memo.Map`: calls a function once per key, hands concurrent callers for that key the same result, and drops a result whose caller's ctx was done. Backs `BuildCache` and `render`'s mesh cache. |
+| `internal/bodytest/bodytest.go` | Test-only fixtures: `NewBlock`, `NewPrism`, `NewSketch`, `SolveRegion` build decad bodies from sketch and decad; `MeasuresBounds` checks a body's box. Imported by tests only. |
 | `render/style.go` | `Appearance`, `Style`, `ErrStyle`, style validation. Pass 3 adds `Appearance.Fade`, `LightAppearance`, `Style.Lights` and their validation. |
 | `render/renderer.go` | `Renderer`, `New`, `Frame`; the posed `TriangleSource`; the per-call build and mesh caches; the solidlens scene assembly. Pass 3 adds the node lights, the fade and intensity evaluation and the hidden/opaque/fading grouping. |
 | `render/fade.go` (pass 3) | The near-to-far order of fading parts, the layer scenes `S_j` and the composite of §9 pass 3. |
@@ -1304,7 +1305,7 @@ Why each piece is out:
 
 Every test asserts a computed result: a transform component, a `units.Value`, a pixel coordinate, a file count.
 Tests use `testify/require` in an external `_test` package with `t.Context()`, and build decad bodies with
-`decadtest.NewBlock` (decad's own fixture kit, standard `testing` only). A test `Builder` builds its block with
+`internal/bodytest.NewBlock` (kinetograph's own fixture kit, standard `testing` only; decad's tests live in a private repository, so no public test kit exists). A test `Builder` builds its block with
 `sketch` and `decad` directly and returns errors, because `render` calls it on worker goroutines, where a
 `testing.TB` must not fail the test. No test commits a PNG golden (§7).
 

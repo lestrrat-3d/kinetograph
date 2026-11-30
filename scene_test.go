@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/units"
 	"github.com/stretchr/testify/require"
@@ -19,7 +19,7 @@ import (
 // decad's own fixture kit.
 func newBlock(tb testing.TB) *decad.Body {
 	tb.Helper()
-	return decadtest.NewBlock(tb, decad.New(), -5, -5, 5, 5, units.Millimeters(10))
+	return bodytest.NewBlock(tb, decad.New(), -5, -5, 5, 5, units.Millimeters(10))
 }
 
 func defaultCamera() kinetograph.Camera {

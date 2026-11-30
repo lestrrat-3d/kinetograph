@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/lestrrat-3d/decad"
-	"github.com/lestrrat-3d/decad/decadtest"
+	"github.com/lestrrat-3d/kinetograph/internal/bodytest"
 	"github.com/lestrrat-3d/r3"
 	"github.com/lestrrat-3d/solidlens"
 	"github.com/lestrrat-3d/units"
@@ -114,7 +114,7 @@ func twoBlocks(t *testing.T, order []string, frontFade, backFade *kinetograph.Ch
 	rig := kinetograph.NewRig()
 	bodies := map[string]*decad.Body{
 		partFront: block(t, -5),
-		partBack:  decadtest.NewBlock(t, decad.New(), -15, 20, 15, 40, units.Millimeters(30)),
+		partBack:  bodytest.NewBlock(t, decad.New(), -15, 20, 15, 40, units.Millimeters(30)),
 	}
 	scene := newScene(t, rig,
 		map[string]*kinetograph.Node{partFront: rig.Root(), partBack: rig.Root()}, order,
